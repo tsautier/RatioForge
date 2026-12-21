@@ -311,14 +311,15 @@ public class PortableCoreTests
         });
     }
 
-    [Test]
-    public void DebugLogShouldNeverPersistTrackerSecrets()
+    [TestCase("https")]
+    [TestCase("udp")]
+    public void DebugLogShouldNeverPersistTrackerSecrets(string scheme)
     {
         string path = Path.Combine(Path.GetTempPath(), $"ratioforge-redaction-{Guid.NewGuid():N}.log");
         const string secret = "abcdef0123456789abcdef0123456789";
         try
         {
-            DebugLogStore.Append($"announce=https://tracker.example/{secret}/announce?token={secret}", path);
+            DebugLogStore.Append($"announce={scheme}://tracker.example:1337/{secret}/announce?token={secret}", path);
 
             string contents = File.ReadAllText(path);
             Assert.That(contents, Does.Not.Contain(secret));

@@ -1,13 +1,11 @@
-# RatioForge 1.2.5
+# RatioForge 1.2.6
 
-RatioForge 1.2.5 improves tracker reliability and hardens the session engine.
+RatioForge 1.2.6 fixes two security issues and a lost tracker event. Updating is recommended.
 
-- Fail over to the next `announce-list` candidate when a tracker times out, and schedule a retry instead of reporting the announce as cancelled
-- Reject torrents whose `announce` or `name` value is not a string with a readable error
-- Rotate `debug.log` to `debug.log.1` once it reaches 5 MiB
-- Write Windows `.sha256` manifests with LF line endings so `sha256sum -c` works on every platform
-- Move session accounting and tracker failover into `RatioForge.Core`, covered by end-to-end tests against local HTTP trackers
-- Update Avalonia desktop packages to 12.1.4
+- Reject deeply nested tracker responses, and responses larger than 1 MiB, instead of letting them crash the application or exhaust memory
+- Redact passkeys in `udp://` tracker URLs from the activity panel, `debug.log`, and copied diagnostics; a `debug.log` written by an earlier version may still contain them, so check it before sharing
+- Send the `completed` event even when the download finishes during another announce, and retry it with the next announce until a tracker accepts it
+- Update Avalonia desktop packages to 12.2.1
 
 HTTP and SOCKS proxies apply to HTTP(S) trackers. UDP trackers use direct UDP because those proxy protocols cannot relay BEP 15 datagrams through the current .NET transport.
 

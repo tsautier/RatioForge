@@ -23,7 +23,7 @@ public static class SensitiveDataRedactor
     };
 
     private static readonly Regex UrlPattern = new(
-        @"(?:https?|socks5)://[^\s\""']+",
+        @"(?:https?|udp|socks5)://[^\s\""']+",
         RegexOptions.Compiled | RegexOptions.IgnoreCase,
         TimeSpan.FromSeconds(1));
 

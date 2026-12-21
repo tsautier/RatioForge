@@ -72,6 +72,9 @@ public sealed record TrackerFailoverResult(TrackerAnnounceResult Result, int? Su
 /// <summary>Sends HTTP and HTTPS tracker announce requests.</summary>
 public sealed class TrackerAnnounceClient : IDisposable
 {
+    /// <summary>Largest accepted tracker response; real peer lists are far smaller.</summary>
+    internal const int MaximumResponseBytes = 1024 * 1024;
+
     private readonly HttpClient? injectedHttpClient;
 
     public TrackerAnnounceClient(HttpClient? httpClient = null)
@@ -192,7 +195,7 @@ public sealed class TrackerAnnounceClient : IDisposable
         }
 
         await using Stream body = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        IBEncodeValue value = BEncode.Parse(body);
+        IBEncodeValue value = BEncode.ParseBounded(body, MaximumResponseBytes);
         if (value is not ValueDictionary dictionary)
         {
             return new TrackerAnnounceResult(

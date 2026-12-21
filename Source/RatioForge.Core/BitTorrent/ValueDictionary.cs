@@ -53,7 +53,7 @@ namespace BitTorrent
             return buffer1;
         }
 
-        public void Parse(Stream s)
+        public void Parse(Stream s, int depth)
         {
             for (int current = BEncode.ReadRequiredByte(s, "dictionary key or terminator"); current != 0x65; current = BEncode.ReadRequiredByte(s, "dictionary key or terminator"))
             {
@@ -64,7 +64,7 @@ namespace BitTorrent
 
                 ValueString text1 = new ValueString();
                 text1.Parse(s, (byte)current);
-                IBEncodeValue value1 = BEncode.Parse(s);
+                IBEncodeValue value1 = BEncode.Parse(s, depth + 1);
                 if (dict.ContainsKey(text1.String))
                 {
                     dict[text1.String] = value1;

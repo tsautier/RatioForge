@@ -11,7 +11,7 @@ namespace BitTorrent
     {
         byte[] Encode();
 
-        void Parse(Stream p);
+        void Parse(Stream p, int depth);
     }
 
     internal class TorrentException : Exception
@@ -64,12 +64,12 @@ namespace BitTorrent
             values = new Collection<IBEncodeValue>();
         }
 
-        public void Parse(Stream s)
+        public void Parse(Stream s, int depth)
         {
             int current = BEncode.ReadRequiredByte(s, "list value or terminator");
             while ((char)current != 'e')
             {
-                IBEncodeValue value = BEncode.Parse(s, (byte)current);
+                IBEncodeValue value = BEncode.Parse(s, (byte)current, depth + 1);
                 values.Add(value);
                 current = BEncode.ReadRequiredByte(s, "list value or terminator");
             }
@@ -182,7 +182,7 @@ namespace BitTorrent
         {
         }
 
-        public void Parse(Stream s)
+        public void Parse(Stream s, int depth)
         {
             throw new TorrentException(
                 "Parse method not supported, the " + "first byte must be passed into the " + "string parse routine.");
@@ -214,19 +214,21 @@ namespace BitTorrent
                 throw new TorrentException("Invalid or unsupported string length.");
             }
 
-            data = new Byte[length];
-            int offset = 0;
-            while (offset < length)
+            // Grow with the data actually received: the declared length comes from an untrusted source.
+            var chunk = new byte[Math.Min(length, 81920)];
+            using var received = new MemoryStream(chunk.Length);
+            while (received.Length < length)
             {
-                int bytesRead = s.Read(data, offset, length - offset);
+                int bytesRead = s.Read(chunk, 0, (int)Math.Min(chunk.Length, length - received.Length));
                 if (bytesRead == 0)
                 {
                     throw new TorrentException("Unexpected end of data while reading a string value.");
                 }
 
-                offset += bytesRead;
+                received.Write(chunk, 0, bytesRead);
             }
 
+            data = received.ToArray();
             v = Encoding.GetEncoding(1252).GetString(data); // store string also
         }
     }
@@ -282,7 +284,7 @@ namespace BitTorrent
         {
         }
 
-        public void Parse(Stream s)
+        public void Parse(Stream s, int depth)
         {
             var buffer = new StringBuilder();
             int current = BEncode.ReadRequiredByte(s, "integer value or terminator");
@@ -303,6 +305,9 @@ namespace BitTorrent
 
     internal class BEncode
     {
+        /// <summary>Deepest accepted nesting; recursion beyond it could exhaust the stack, which cannot be caught.</summary>
+        internal const int MaximumDepth = 256;
+
         static BEncode()
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
@@ -312,9 +317,16 @@ namespace BitTorrent
         {
         }
 
-        internal static IBEncodeValue Parse(Stream d)
+        internal static IBEncodeValue Parse(Stream d, int depth = 0)
         {
-            return Parse(d, (byte)ReadRequiredByte(d, "bencoded value"));
+            return Parse(d, (byte)ReadRequiredByte(d, "bencoded value"), depth);
+        }
+
+        /// <summary>Parses untrusted data, failing once more than <paramref name="maximumBytes"/> bytes are read.</summary>
+        internal static IBEncodeValue ParseBounded(Stream d, long maximumBytes)
+        {
+            using var bounded = new BoundedReadStream(d, maximumBytes);
+            return Parse(bounded);
         }
 
         internal static string? String(IBEncodeValue v)
@@ -324,8 +336,13 @@ namespace BitTorrent
             else return null;
         }
 
-        internal static IBEncodeValue Parse(Stream d, byte firstByte)
+        internal static IBEncodeValue Parse(Stream d, byte firstByte, int depth)
         {
+            if (depth > MaximumDepth)
+            {
+                throw new TorrentException("Bencoded data is nested too deeply.");
+            }
+
             IBEncodeValue v;
             char first = (char)firstByte;
 
@@ -335,7 +352,7 @@ namespace BitTorrent
             else if (first == 'i') v = new ValueNumber();
             else v = new ValueString();
             if (v is ValueString) ((ValueString)v).Parse(d, (byte)first);
-            else v.Parse(d);
+            else v.Parse(d, depth);
             return v;
         }
 

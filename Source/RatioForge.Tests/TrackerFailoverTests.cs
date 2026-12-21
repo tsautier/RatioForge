@@ -119,6 +119,27 @@ public sealed class TrackerFailoverTests
     }
 
     [Test]
+    public async Task HostileResponsesShouldFailOverInsteadOfCrashing()
+    {
+        using var nested = new FakeHttpTracker(new string('l', 500_000));
+        using var oversized = new FakeHttpTracker($"d5:peers{2 * 1024 * 1024}:{new string('x', 2 * 1024 * 1024)}e");
+        using var accepting = new FakeHttpTracker(Accepting);
+        string[] trackers = [nested.AnnounceUrl, oversized.AnnounceUrl, accepting.AnnounceUrl];
+        var attempts = new List<TrackerAttempt>();
+
+        using var client = new TrackerAnnounceClient();
+        TrackerFailoverResult failover = await client.AnnounceWithFailoverAsync(
+            trackers, 0, Options, onAttempted: attempts.Add);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(failover.SuccessfulIndex, Is.EqualTo(2));
+            Assert.That(attempts[0].Error?.Message, Does.Contain("nested too deeply"));
+            Assert.That(attempts[1].Error?.Message, Does.Contain("byte limit"));
+        });
+    }
+
+    [Test]
     public void CallerCancellationShouldStopFailover()
     {
         using var silent = new FakeHttpTracker(TrackerBehavior.NeverRespond);

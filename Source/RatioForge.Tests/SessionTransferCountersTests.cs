@@ -45,6 +45,20 @@ public sealed class SessionTransferCountersTests
     }
 
     [Test]
+    public void CompletionShouldStayPendingUntilAnnounced()
+    {
+        var counters = new SessionTransferCounters();
+        counters.Start(totalSize: 1024, completedPercent: 0, Start);
+
+        bool reached = counters.Advance(Start.AddSeconds(5), 1024, 0, 10, false);
+        bool stillPending = counters.Advance(Start.AddSeconds(6), 1024, 0, 10, false);
+        counters.CompletionAnnounced = true;
+        bool afterAnnounce = counters.Advance(Start.AddSeconds(7), 1024, 0, 10, false);
+
+        Assert.That(new[] { reached, stillPending, afterAnnounce }, Is.EqualTo(new[] { true, true, false }));
+    }
+
+    [Test]
     public void AlreadyCompleteTorrentShouldNotAnnounceCompletion()
     {
         var counters = new SessionTransferCounters();

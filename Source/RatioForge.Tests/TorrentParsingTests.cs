@@ -11,6 +11,33 @@ namespace RatioForge.Tests
     public class TorrentParsingTests
     {
         [Test]
+        public void NestingShouldBeAcceptedUpToTheLimitOnly()
+        {
+            static MemoryStream Nested(int lists) => new(
+                System.Text.Encoding.ASCII.GetBytes(new string('l', lists) + new string('e', lists)));
+
+            Assert.Multiple((Action)(() =>
+            {
+                Assert.That(() => BEncode.Parse(Nested(BEncode.MaximumDepth + 1)), Throws.Nothing);
+                Assert.That(
+                    () => BEncode.Parse(Nested(BEncode.MaximumDepth + 2)),
+                    Throws.TypeOf<TorrentException>().With.Message.Contains("nested too deeply"));
+            }));
+        }
+
+        [Test]
+        public void DeclaredStringLengthShouldNotBeAllocatedUpFront()
+        {
+            using var stream = new MemoryStream("2147483647:abc"u8.ToArray());
+            long before = GC.GetAllocatedBytesForCurrentThread();
+
+            Assert.That(
+                () => BEncode.Parse(stream),
+                Throws.TypeOf<TorrentException>().With.Message.Contains("Unexpected end of data"));
+            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(10 * 1024 * 1024));
+        }
+
+        [Test]
         public void SingleFileFixtureShouldExposeTorrentMetadata()
         {
             var torrent = new Torrent(FixturePath("single-file.torrent"));

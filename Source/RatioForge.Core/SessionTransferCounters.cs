@@ -27,7 +27,11 @@ public sealed class SessionTransferCounters
 
     public long InitialCompletedBytes { get; private set; }
 
+    /// <summary>Whether a tracker accepted the <c>completed</c> event, or none is due because the session started complete.</summary>
     public bool CompletionAnnounced { get; set; }
+
+    /// <summary>Whether <c>completed</c> was already sent once; later tries wait for the next scheduled announce.</summary>
+    public bool CompletionAttempted { get; set; }
 
     public int? LastKnownLeechers { get; private set; }
 
@@ -40,6 +44,7 @@ public sealed class SessionTransferCounters
         Downloaded = 0;
         InitialCompletedBytes = 0;
         CompletionAnnounced = false;
+        CompletionAttempted = false;
         LastKnownLeechers = null;
     }
 
@@ -49,12 +54,13 @@ public sealed class SessionTransferCounters
         InitialCompletedBytes = (long)(totalSize * ((double)completedPercent / 100d));
         Downloaded = 0;
         CompletionAnnounced = InitialCompletedBytes >= totalSize;
+        CompletionAttempted = false;
         LastKnownLeechers = null;
         lastUpdate = now;
     }
 
     /// <summary>Adds the transfer accumulated since the previous update.</summary>
-    /// <returns><see langword="true"/> when the torrent has just become complete and completion was not announced yet.</returns>
+    /// <returns><see langword="true"/> for as long as the <c>completed</c> event is still owed to the tracker.</returns>
     public bool Advance(
         DateTimeOffset now,
         long? totalSize,
@@ -62,7 +68,6 @@ public sealed class SessionTransferCounters
         decimal downloadKibPerSecond,
         bool pauseUploadWhenNoLeechers)
     {
-        bool wasComplete = IsComplete(totalSize);
         double seconds = Math.Max(0, (now - lastUpdate).TotalSeconds);
         lastUpdate = now;
         if (!SessionUploadPolicy.IsPaused(pauseUploadWhenNoLeechers, LastKnownLeechers))
@@ -76,8 +81,11 @@ public sealed class SessionTransferCounters
             Downloaded = Math.Min(Downloaded, Math.Max(0, size - InitialCompletedBytes));
         }
 
-        return !wasComplete && IsComplete(totalSize) && !CompletionAnnounced;
+        return IsCompletionPending(totalSize);
     }
+
+    /// <summary>Whether the torrent is complete but no tracker has accepted the <c>completed</c> event yet.</summary>
+    public bool IsCompletionPending(long? totalSize) => IsComplete(totalSize) && !CompletionAnnounced;
 
     public bool IsComplete(long? totalSize) =>
         totalSize is long size && InitialCompletedBytes + Downloaded >= size;

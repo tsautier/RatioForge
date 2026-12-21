@@ -5,7 +5,11 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using NUnit.Framework;
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
+using System.Text;
 
 public sealed class DesktopWindowTests
 {
@@ -199,6 +203,73 @@ public sealed class DesktopWindowTests
             Assert.That(closed, Is.True);
             Assert.That(GetPrivate(window, "sessionCancellation"), Is.Null);
         });
+    }
+
+    [AvaloniaTest]
+    public void CompletedEventShouldSurviveAnnounceInFlightAndRejection()
+    {
+        const string accepted = "d8:intervali900ee";
+        const string rejected = "d14:failure reason4:busye";
+        var responses = new ConcurrentQueue<string>([accepted, rejected, accepted]);
+        var events = new ConcurrentQueue<string>();
+        using var releaseStarted = new ManualResetEventSlim();
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        _ = Task.Run(async () =>
+        {
+            while (responses.TryDequeue(out string? body))
+            {
+                using TcpClient connection = await listener.AcceptTcpClientAsync();
+                using NetworkStream stream = connection.GetStream();
+                using var reader = new StreamReader(stream, Encoding.ASCII);
+                string request = await reader.ReadLineAsync() ?? string.Empty;
+                while (!string.IsNullOrEmpty(await reader.ReadLineAsync()))
+                {
+                    // Discard request headers.
+                }
+
+                events.Enqueue(request.Contains("event=started", StringComparison.Ordinal) ? "started"
+                    : request.Contains("event=completed", StringComparison.Ordinal) ? "completed" : "update");
+                releaseStarted.Wait(TimeSpan.FromSeconds(10));
+                await stream.WriteAsync(Encoding.ASCII.GetBytes(
+                    $"HTTP/1.1 200 OK\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n{body}"));
+            }
+        });
+
+        string tracker = $"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/announce";
+        var window = new MainWindow();
+        SetPrivate(window, "settings", new ApplicationSettings { StopOnTrackerFailure = false, ProxyMode = TrackerProxyMode.None });
+        SetPrivate(window, "torrent", new TorrentDocument(
+            "fixture.torrent", "Fixture", tracker, new string('a', 40), 1024, 1, [[tracker]]));
+        window.FindControl<NumericUpDown>("DownloadRateBox")!.Value = 1000;
+        window.FindControl<NumericUpDown>("CompletedBox")!.Value = 0;
+        bool Idle() => GetPrivate(window, "announcing") is false;
+
+        _ = InvokePrivate<Task>(window, "StartSessionAsync");
+        PumpUntil(() => events.Count == 1);
+        Thread.Sleep(50);
+        _ = InvokePrivate<Task>(window, "TickSessionAsync"); // Completes while "started" is still in flight.
+        Assert.That(events, Is.EqualTo(new[] { "started" }));
+
+        releaseStarted.Set();
+        PumpUntil(Idle);
+        _ = InvokePrivate<Task>(window, "TickSessionAsync"); // Sent now, but rejected.
+        PumpUntil(() => events.Count == 2 && Idle());
+        _ = InvokePrivate<Task>(window, "TickSessionAsync"); // Must wait for the schedule, not retry every second.
+        PumpUntil(Idle);
+        Assert.That(events, Is.EqualTo(new[] { "started", "completed" }));
+
+        SetPrivate(window, "nextAnnounce", DateTimeOffset.UtcNow.AddSeconds(-1));
+        _ = InvokePrivate<Task>(window, "TickSessionAsync");
+        PumpUntil(() => events.Count == 3 && Idle());
+        var counters = (SessionTransferCounters)GetPrivate(window, "counters")!;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(events, Is.EqualTo(new[] { "started", "completed", "completed" }));
+            Assert.That(counters.CompletionAnnounced, Is.True);
+        });
+        InvokePrivate<object?>(window, "StopActiveSession");
     }
 
     [Test]

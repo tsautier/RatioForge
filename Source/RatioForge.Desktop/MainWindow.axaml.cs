@@ -276,12 +276,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        bool completed = UpdateTransferCounters(DateTimeOffset.UtcNow);
+        UpdateTransferCounters(DateTimeOffset.UtcNow);
         AddActivity($"Sending manual update: uploaded {FormatBytes(counters.Uploaded)}, downloaded {FormatBytes(counters.Downloaded)}.");
         AddDebug($"Manual tracker update requested: uploaded={counters.Uploaded}; downloaded={counters.Downloaded}");
-        string eventName = completed ? "completed" : string.Empty;
-        counters.CompletionAnnounced |= completed;
-        TrackerAnnounceResult? result = await SendAnnounceAsync(eventName, sessionCancellation.Token);
+        TrackerAnnounceResult? result = await SendAnnounceAsync(NextEventName(), sessionCancellation.Token);
         await HandleTrackerRejectionAsync(result);
     }
 
@@ -310,7 +308,7 @@ public partial class MainWindow : Window
 
         UpdateTransferCounters(DateTimeOffset.UtcNow);
         AddActivity($"Retrying tracker candidate {activeTrackerIndex + 1}.");
-        TrackerAnnounceResult? result = await SendAnnounceAsync(string.Empty, sessionCancellation.Token);
+        TrackerAnnounceResult? result = await SendAnnounceAsync(NextEventName(), sessionCancellation.Token);
         await HandleTrackerRejectionAsync(result);
     }
 
@@ -453,9 +451,8 @@ public partial class MainWindow : Window
         int tickGeneration = sessionGeneration;
         DateTimeOffset now = DateTimeOffset.UtcNow;
         bool completed = UpdateTransferCounters(now);
-        if (completed && !announcing && sessionCancellation is not null)
+        if (completed && !counters.CompletionAttempted && !announcing && sessionCancellation is not null)
         {
-            counters.CompletionAnnounced = true;
             TrackerAnnounceResult? completionResult = await SendAnnounceAsync("completed", sessionCancellation.Token);
             if (await HandleTrackerRejectionAsync(completionResult) ||
                 tickGeneration != sessionGeneration || sessionCancellation is null)
@@ -479,10 +476,14 @@ public partial class MainWindow : Window
         CountdownText.Text = remaining > TimeSpan.Zero ? remaining.ToString(@"mm\:ss") : "now";
         if (remaining <= TimeSpan.Zero && !announcing && sessionCancellation is not null)
         {
-            TrackerAnnounceResult? result = await SendAnnounceAsync(string.Empty, sessionCancellation.Token);
+            TrackerAnnounceResult? result = await SendAnnounceAsync(NextEventName(), sessionCancellation.Token);
             await HandleTrackerRejectionAsync(result);
         }
     }
+
+    // A completed event that was missed or refused replaces the next regular update.
+    private string NextEventName() =>
+        counters.IsCompletionPending(torrent?.TotalSize) ? "completed" : string.Empty;
 
     private bool UpdateTransferCounters(DateTimeOffset now)
     {
@@ -520,6 +521,8 @@ public partial class MainWindow : Window
         ManualUpdateButton.IsEnabled = false;
         ResetSessionButton.IsEnabled = false;
         StatusText.Text = "Contacting tracker...";
+        bool announcesCompletion = eventName == "completed";
+        counters.CompletionAttempted |= announcesCompletion;
         try
         {
             RotateClientKeyIfRequired(profile);
@@ -569,6 +572,7 @@ public partial class MainWindow : Window
             AddDebug($"Tracker statistics: complete={FormatOptional(result.Complete)}; incomplete={FormatOptional(result.Incomplete)}; ipv4_peers={FormatOptional(result.Ipv4Peers)}; ipv6_peers={FormatOptional(result.Ipv6Peers)}; interval={FormatOptional(result.IntervalSeconds)}; min_interval={FormatOptional(result.MinimumIntervalSeconds)}");
             if (result.IsSuccess)
             {
+                counters.CompletionAnnounced |= announcesCompletion;
                 UpdateLeecherState(result.Incomplete);
             }
             StatusText.Text = result.IsSuccess ? "Tracker accepted announce" : "Tracker rejected announce";

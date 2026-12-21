@@ -5,6 +5,18 @@ All notable changes to RatioForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.6] - 2026-12-21
+
+### Security
+- **Hostile tracker responses:** Bencoded data nested beyond 256 levels and tracker responses larger than 1 MiB are rejected with an error instead of crashing the application or exhausting memory. Declared string lengths are no longer allocated up front.
+- **UDP passkeys:** Passkeys in `udp://` tracker URLs are now redacted from the activity panel, `debug.log`, and copied diagnostics.
+
+### Changed
+- **Dependencies:** Updated Avalonia desktop packages to 12.2.1, coverlet.collector to 10.1.1, Microsoft.NET.Test.Sdk to 18.13.0, and NUnit3TestAdapter to 6.4.0.
+
+### Fixed
+- **Completed event:** `completed` is no longer lost when the download finishes during another announce or when trackers refuse it; it is sent again with the next scheduled announce until one accepts it.
+
 ## [1.2.5] - 2026-10-29
 
 ### Changed
@@ -433,6 +445,7 @@ For complete historical changelog, see [HISTORY.TXT](HISTORY.TXT)
 
 [1.1.2]: https://github.com/tsautier/RatioForge/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/tsautier/RatioForge/compare/v1.1.0...v1.1.1
+[1.2.6]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.6
 [1.2.5]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.5
 [1.2.4]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.4
 [1.2.3]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.3
