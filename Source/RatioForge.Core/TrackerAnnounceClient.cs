@@ -2,6 +2,7 @@ namespace RatioForge;
 
 using System.Globalization;
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -159,7 +160,7 @@ public sealed class TrackerAnnounceClient : IDisposable
         var uri = new Uri(requestUrl, UriKind.Absolute);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-        request.Headers.TryAddWithoutValidation("User-Agent", options.Profile.UserAgent);
+        ApplyProfile(request, options.Profile);
         // A fresh client per announce is deliberate: emulated clients open a new connection for each announce,
         // announces are minutes apart, and source address or proxy settings may change between them.
         using HttpClient? ownedClient = injectedHttpClient is null
@@ -195,7 +196,9 @@ public sealed class TrackerAnnounceClient : IDisposable
         }
 
         await using Stream body = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        IBEncodeValue value = BEncode.ParseBounded(body, MaximumResponseBytes);
+        await using Stream decoded = await DecodeAsync(
+            body, response.Content.Headers.ContentEncoding, cancellationToken).ConfigureAwait(false);
+        IBEncodeValue value = BEncode.ParseBounded(decoded, MaximumResponseBytes);
         if (value is not ValueDictionary dictionary)
         {
             return new TrackerAnnounceResult(
@@ -308,15 +311,83 @@ public sealed class TrackerAnnounceClient : IDisposable
             localAddress?.ToString() ?? string.Empty);
     }
 
+    /// <summary>Applies the HTTP version and headers declared by the emulated client.</summary>
+    private static void ApplyProfile(HttpRequestMessage request, ClientProfile profile)
+    {
+        request.Version = profile.Definition.HttpProtocol == "HTTP/1.0" ? HttpVersion.Version10 : HttpVersion.Version11;
+        request.VersionPolicy = HttpVersionPolicy.RequestVersionExact;
+        foreach (string header in profile.Definition.Headers)
+        {
+            int separator = header.IndexOf(':');
+            string name = header[..separator].Trim();
+
+            // The transport owns these: a fixed Host would break redirects, and an announce has no body.
+            // Content headers are rejected by TryAddWithoutValidation for the same reason.
+            if (name.ToLowerInvariant() is not ("host" or "user-agent" or "transfer-encoding" or "expect"))
+            {
+                request.Headers.TryAddWithoutValidation(name, header[(separator + 1)..].Trim(' ', '\t'));
+            }
+            else if (name.Equals("User-Agent", StringComparison.OrdinalIgnoreCase))
+            {
+                AddUserAgent();
+            }
+        }
+
+        AddUserAgent();
+
+        // The profile's userAgent field is authoritative; the header list only decides where it is sent.
+        void AddUserAgent()
+        {
+            if (!request.Headers.Contains("User-Agent"))
+            {
+                request.Headers.TryAddWithoutValidation("User-Agent", profile.UserAgent);
+            }
+        }
+    }
+
+    /// <summary>Decodes a tracker body, reading at most the allowed response size before decompression.</summary>
+    private static async Task<Stream> DecodeAsync(
+        Stream body,
+        ICollection<string> encodings,
+        CancellationToken cancellationToken)
+    {
+        string encoding = string.Join(',', encodings).ToLowerInvariant();
+        if (encoding is "" or "identity")
+        {
+            return body;
+        }
+
+        if (encoding is "gzip" or "x-gzip")
+        {
+            return new GZipStream(body, CompressionMode.Decompress);
+        }
+
+        if (encoding is not ("deflate" or "x-deflate"))
+        {
+            throw new InvalidDataException($"Unsupported tracker response encoding '{encoding}'.");
+        }
+
+        // "deflate" is sent either with or without the zlib wrapper; the first byte tells them apart.
+        var buffer = new MemoryStream();
+        using (var bounded = new BoundedReadStream(body, MaximumResponseBytes))
+        {
+            await bounded.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+        }
+
+        buffer.Position = 0;
+        bool hasZlibHeader = buffer.Length > 0 && (buffer.GetBuffer()[0] & 0x0F) == 8;
+        return hasZlibHeader
+            ? new ZLibStream(buffer, CompressionMode.Decompress)
+            : new DeflateStream(buffer, CompressionMode.Decompress);
+    }
+
     internal static HttpClient CreateHttpClient(
         IPAddress? localAddress,
         RemoteCertificateValidationCallback? certificateValidation = null,
         TrackerProxyOptions? proxy = null)
     {
-        var handler = new SocketsHttpHandler
-        {
-            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
-        };
+        // Automatic decompression stays off because it rewrites the profile's Accept-Encoding header.
+        var handler = new SocketsHttpHandler();
         if (certificateValidation is not null)
         {
             handler.SslOptions.RemoteCertificateValidationCallback = certificateValidation;

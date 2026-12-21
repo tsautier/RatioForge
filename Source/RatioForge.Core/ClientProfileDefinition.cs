@@ -58,6 +58,16 @@ public sealed class ClientProfileDefinition
             throw new InvalidDataException($"Client '{Name}' has an invalid default peer count.");
         }
 
+        if (HttpProtocol is not ("HTTP/1.0" or "HTTP/1.1"))
+        {
+            throw new InvalidDataException($"Client '{Name}' must use HTTP/1.0 or HTTP/1.1.");
+        }
+        if (Headers is null || Headers.Append("User-Agent: " + UserAgent).Any(header =>
+            header is null || header.IndexOf(':') < 1 || header.IndexOfAny(['\r', '\n']) >= 0))
+        {
+            throw new InvalidDataException($"Client '{Name}' has a header that is not a single 'Name: value' line.");
+        }
+
         Key.Validate(Name, "key");
         PeerId.Validate(Name, "peer ID");
     }

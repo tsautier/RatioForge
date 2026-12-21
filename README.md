@@ -101,6 +101,8 @@ RatioForge loads its built-in emulations from `clients.json`. Settings can expor
 }
 ```
 
+Announces to HTTP(S) trackers send `headers` in the listed order, using the optional `httpProtocol` (`HTTP/1.1` by default, or `HTTP/1.0`). `userAgent` sets the `User-Agent` value. `Host` is always generated and sent first; `Content-*`, `Transfer-Encoding`, and `Expect` are not sent. Responses may be compressed with gzip or deflate only.
+
 Supported random kinds are `Alphanumeric`, `LowerAlphanumeric`, `Numeric`, `Hex`, `Random`, `UrlSafe`, `TransmissionChecksum`, and `HexRange`. A malformed custom file is ignored, reported in Activity, and never replaces the built-in catalog.
 
 ## What's New in 1.2.7 (RatioForge)
