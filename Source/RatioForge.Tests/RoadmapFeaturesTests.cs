@@ -129,7 +129,7 @@ public sealed class RoadmapFeaturesTests
     }
 
     [Test]
-    public void EveryDataDrivenProfileShouldBuildACompleteAnnounce()
+    public void EveryProfileShouldBuildACompleteAnnounce()
     {
         TorrentInfo values = new(16_384, 32)
         {
@@ -141,7 +141,7 @@ public sealed class RoadmapFeaturesTests
             numberOfPeers = "200",
         };
 
-        foreach (ClientProfile profile in ClientProfileCatalog.All.Where(item => item.Definition is not null))
+        foreach (ClientProfile profile in ClientProfileCatalog.All)
         {
             ClientIdentity identity = profile.CreateIdentity();
             TorrentClient client = profile.CreateClient();

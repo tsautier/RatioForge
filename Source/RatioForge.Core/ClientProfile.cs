@@ -1,16 +1,16 @@
 namespace RatioForge;
 
-/// <summary>A public, immutable view of a legacy torrent client identity.</summary>
+/// <summary>A public, immutable view of an emulated torrent client identity.</summary>
 public sealed record ClientProfile(
     string Name,
     string UserAgent,
     int DefaultPeerCount,
-    ClientProfileDefinition? Definition = null)
+    ClientProfileDefinition Definition)
 {
-    internal TorrentClient CreateClient() => Definition?.CreateClient() ?? TorrentClientFactory.GetClient(Name);
+    internal TorrentClient CreateClient() => Definition.CreateClient();
 
     /// <summary>Gets the number of minutes after which the client rotates its generated tracker key, or zero.</summary>
-    public int KeyRefreshMinutes => Definition?.KeyRefreshMinutes ?? 0;
+    public int KeyRefreshMinutes => Definition.KeyRefreshMinutes;
 
     /// <summary>Creates the client key and peer ID used for one tracker session.</summary>
     public ClientIdentity CreateIdentity()

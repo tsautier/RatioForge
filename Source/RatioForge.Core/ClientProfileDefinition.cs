@@ -42,8 +42,6 @@ public sealed class ClientProfileDefinition
             Query = Query,
             Headers = string.Join("\r\n", Headers) + "\r\n",
             DefNumWant = DefaultPeerCount,
-            SearchString = string.Empty,
-            ProcessName = string.Empty,
         };
     }
 

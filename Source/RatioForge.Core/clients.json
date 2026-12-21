@@ -83,6 +83,377 @@
       "peerIdPrefix": "-lt0D60-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true, "upperCase": true },
       "headers": ["Host: {host}", "User-Agent: rtorrent/0.9.6/0.13.6", "Accept: */*", "Accept-Encoding: deflate, gzip"],
       "query": "info_hash={infohash}&peer_id={peerid}&key={key}&compact=1&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}"
+    },
+    {
+      "name": "qBittorrent 5.1.3", "userAgent": "qBittorrent/5.1.3", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8 },
+      "peerIdPrefix": "-qB5130-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: qBittorrent/5.1.3", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1&supportcrypto=1&redundant=0"
+    },
+    {
+      "name": "qBittorrent 5.1.2", "userAgent": "qBittorrent/5.1.2", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8 },
+      "peerIdPrefix": "-qB5120-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: qBittorrent/5.1.2", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1&supportcrypto=1&redundant=0"
+    },
+    {
+      "name": "qBittorrent 4.6.3", "userAgent": "qBittorrent/4.6.3", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8 },
+      "peerIdPrefix": "-qB4630-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: qBittorrent/4.6.3", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1&supportcrypto=1&redundant=0"
+    },
+    {
+      "name": "qBittorrent 4.5.5", "userAgent": "qBittorrent/4.5.5", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8 },
+      "peerIdPrefix": "-qB4550-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: qBittorrent/4.5.5", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1&supportcrypto=1&redundant=0"
+    },
+    {
+      "name": "qBittorrent 4.4.5", "userAgent": "qBittorrent/4.4.5", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8 },
+      "peerIdPrefix": "-qB4450-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: qBittorrent/4.4.5", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1&supportcrypto=1&redundant=0"
+    },
+    {
+      "name": "qBittorrent 4.2.3", "userAgent": "qBittorrent/4.2.3", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8 },
+      "peerIdPrefix": "-qB4230-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: qBittorrent/4.2.3", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1&supportcrypto=1&redundant=0"
+    },
+    {
+      "name": "Transmission 4.1.3", "userAgent": "Transmission/4.1.3", "defaultPeerCount": 80,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-TR4130-", "peerId": { "kind": "LowerAlphanumeric", "length": 12 },
+      "headers": ["User-Agent: Transmission/4.1.3", "Host: {host}", "Accept: */*", "Accept-Encoding: gzip;q=1.0, deflate, identity"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&key={key}&compact=1&supportcrypto=1{event}"
+    },
+    {
+      "name": "Transmission 2.92 (14714)", "userAgent": "Transmission/2.92", "defaultPeerCount": 80,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-TR2920-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Transmission/2.92", "Host: {host}", "Accept: */*", "Accept-Encoding: gzip;q=1.0, deflate, identity"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&key={key}&compact=1&supportcrypto=1{event}"
+    },
+    {
+      "name": "Transmission 2.82 (14160)", "userAgent": "Transmission/2.82", "defaultPeerCount": 80,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-TR2500-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Transmission/2.82", "Host: {host}", "Accept: */*", "Accept-Encoding: gzip;q=1.0, deflate, identity"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&key={key}&compact=1&supportcrypto=1{event}"
+    },
+    {
+      "name": "Deluge 2.2.0", "userAgent": "Deluge/2.2.0 libtorrent/2.0.11.0", "defaultPeerCount": 200,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-DE220s-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["Host: {host}", "User-Agent: Deluge/2.2.0 libtorrent/2.0.11.0", "Connection: close", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&key={key}&compact=1&numwant={numwant}&supportcrypto=1&no_peer_id=1"
+    },
+    {
+      "name": "Deluge 1.3.15", "userAgent": "Deluge 1.3.15", "defaultPeerCount": 200, "httpProtocol": "HTTP/1.0",
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-DE13F0-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["Host: {host}", "User-Agent: Deluge 1.3.15", "Connection: close", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&key={key}&compact=1&numwant={numwant}&supportcrypto=1&no_peer_id=1"
+    },
+    {
+      "name": "Deluge 1.2.0", "userAgent": "Deluge 1.2.0", "defaultPeerCount": 200, "httpProtocol": "HTTP/1.0",
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-DE1200-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["Host: {host}", "User-Agent: Deluge 1.2.0", "Connection: close", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&key={key}&compact=1&numwant={numwant}&supportcrypto=1&no_peer_id=1"
+    },
+    {
+      "name": "Deluge 0.5.8.7", "userAgent": "Deluge 0.5.8.7", "defaultPeerCount": 200, "httpProtocol": "HTTP/1.0",
+      "key": { "kind": "Alphanumeric", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-DE0587-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["Host: {host}", "Accept-Encoding: gzip", "User-Agent: Deluge 0.5.8.7"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&key={key}&compact=1&numwant={numwant}&supportcrypto=1&no_peer_id=1"
+    },
+    {
+      "name": "Deluge 0.5.8.6", "userAgent": "Deluge 0.5.8.6", "defaultPeerCount": 200, "httpProtocol": "HTTP/1.0",
+      "key": { "kind": "Alphanumeric", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-DE0586-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["Host: {host}", "Accept-Encoding: gzip", "User-Agent: Deluge 0.5.8.6"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&key={key}&compact=1&numwant={numwant}&supportcrypto=1&no_peer_id=1"
+    },
+    {
+      "name": "BiglyBT 4.1.0.0", "userAgent": "BiglyBT 4.1.0.0", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-BI4100-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: BiglyBT 4.1.0.0", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2"],
+      "query": "info_hash={infohash}&peer_id={peerid}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}&azver=3"
+    },
+    {
+      "name": "KTorrent 26.04.3", "userAgent": "KTorrent/26.04.3", "defaultPeerCount": 200,
+      "key": { "kind": "Numeric", "length": 10 },
+      "peerIdPrefix": "-KT26043-%00", "peerId": { "kind": "Alphanumeric", "length": 10 },
+      "headers": ["User-Agent: KTorrent/26.04.3", "Host: {host}", "Connection: Keep-Alive"],
+      "query": "peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&compact=1&numwant={numwant}&key={key}{event}&info_hash={infohash}"
+    },
+    {
+      "name": "KTorrent 2.2.1", "userAgent": "ktorrent/2.2.1", "defaultPeerCount": 100,
+      "key": { "kind": "Numeric", "length": 10 },
+      "peerIdPrefix": "-KT2210-", "peerId": { "kind": "Numeric", "length": 12 },
+      "headers": ["User-Agent: ktorrent/2.2.1", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2", "Accept-Encoding: x-gzip, x-deflate, gzip, deflate", "Host: {host}", "Connection: Keep-Alive"],
+      "query": "peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&compact=1&numwant={numwant}&key={key}{event}&info_hash={infohash}"
+    },
+    {
+      "name": "uTorrent 3.6.0 (build 46590)", "userAgent": "uTorrent/3600(46590)", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT3600-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/3600(46590)", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 3.3.2", "userAgent": "uTorrent/3320", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT3320-%18w", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/3320", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 3.3.0", "userAgent": "uTorrent/3300", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT3300-%b9s", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/3300", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 3.2.0", "userAgent": "uTorrent/3200", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT3200-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/3200", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 2.0.1 (build 19078)", "userAgent": "uTorrent/2010(19078)", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT2010-%86J", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/2010(19078)", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 1.8.5 (build 17414)", "userAgent": "uTorrent/1850(17414)", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT1850-%06D", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/1850(17414)", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 1.8.1-beta(11903)", "userAgent": "uTorrent/181B(11903)", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT181B-%7f.", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/181B(11903)", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 1.8.0", "userAgent": "uTorrent/1800", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT1800-%25.", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/1800", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 1.7.7", "userAgent": "uTorrent/1770", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT1770-%f3%9f", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/1770", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 1.7.6", "userAgent": "uTorrent/1760", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT1760-%b3%9e", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/1760", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 1.7.5", "userAgent": "uTorrent/1750", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT1750-%fa%91", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/1750", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 1.6.1", "userAgent": "uTorrent/1610", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT1610-%ea%81", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/1610", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "uTorrent 1.6", "userAgent": "uTorrent/1600", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "-UT1600-%d9%81", "peerId": { "kind": "Random", "length": 10, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: uTorrent/1600", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "BitComet 1.20", "userAgent": "BitComet/1.20.3.25", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Numeric", "length": 5 },
+      "peerIdPrefix": "-BC0120-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true, "upperCase": true },
+      "headers": ["Host: {host}", "Connection: close", "Accept: */*", "Accept-Encoding: gzip", "User-Agent: BitComet/1.20.3.25", "Pragma: no-cache", "Cache-Control: no-cache"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&natmapped=1&localip={localip}&port_type=wan&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&compact=1&no_peer_id=1&key={key}{event}"
+    },
+    {
+      "name": "BitComet 1.03", "userAgent": "BitComet/1.3.7.17", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Numeric", "length": 5 },
+      "peerIdPrefix": "-BC0103-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true, "upperCase": true },
+      "headers": ["Host: {host}", "Connection: close", "Accept: */*", "Accept-Encoding: gzip", "User-Agent: BitComet/1.3.7.17", "Pragma: no-cache", "Cache-Control: no-cache"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&natmapped=1&localip={localip}&port_type=wan&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&compact=1&no_peer_id=1&key={key}{event}"
+    },
+    {
+      "name": "BitComet 0.98", "userAgent": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)\u001e", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Numeric", "length": 5 },
+      "peerIdPrefix": "-BC0098-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true, "upperCase": true },
+      "headers": ["Accept: */*", "Accept-Encoding: gzip", "Connection: close", "Host: {host}", "User-Agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)\u001e"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&natmapped=1&localip={localip}&port_type=wan&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&compact=1&no_peer_id=1&key={key}{event}"
+    },
+    {
+      "name": "BitComet 0.96", "userAgent": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)\u001e", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Numeric", "length": 5 },
+      "peerIdPrefix": "-BC0096-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true, "upperCase": true },
+      "headers": ["Accept: */*", "Accept-Encoding: gzip", "Connection: close", "Host: {host}", "User-Agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)\u001e"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&natmapped=1&localip={localip}&port_type=wan&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&compact=1&no_peer_id=1&key={key}{event}"
+    },
+    {
+      "name": "BitComet 0.93", "userAgent": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)\u001e", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Numeric", "length": 5 },
+      "peerIdPrefix": "-BC0093-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true, "upperCase": true },
+      "headers": ["Accept: */*", "Accept-Encoding: gzip", "Connection: close", "Host: {host}", "User-Agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)\u001e"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&natmapped=1&localip={localip}&port_type=wan&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&compact=1&no_peer_id=1&key={key}{event}"
+    },
+    {
+      "name": "BitComet 0.92", "userAgent": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)\u001e", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Numeric", "length": 5 },
+      "peerIdPrefix": "-BC0092-", "peerId": { "kind": "Random", "length": 12, "urlEncode": true, "upperCase": true },
+      "headers": ["Accept: */*", "Accept-Encoding: gzip", "Connection: close", "Host: {host}", "User-Agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)\u001e"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&natmapped=1&localip={localip}&port_type=wan&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant={numwant}&compact=1&no_peer_id=1&key={key}{event}"
+    },
+    {
+      "name": "Vuze 4.2.0.8", "userAgent": "Azureus 4.2.0.8;Windows XP;Java 1.6.0_05", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-AZ4208-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Azureus 4.2.0.8;Windows XP;Java 1.6.0_05", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2"],
+      "query": "info_hash={infohash}&peer_id={peerid}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}&azver=3"
+    },
+    {
+      "name": "Azureus 3.1.1.0", "userAgent": "Azureus 3.1.1.0;Windows XP;Java 1.6.0_07", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-AZ3110-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Azureus 3.1.1.0;Windows XP;Java 1.6.0_07", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2"],
+      "query": "info_hash={infohash}&peer_id={peerid}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}&azver=3"
+    },
+    {
+      "name": "Azureus 3.0.5.0", "userAgent": "Azureus 3.0.5.0;Windows XP;Java 1.6.0_05", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-AZ3050-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Azureus 3.0.5.0;Windows XP;Java 1.6.0_05", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2", "Content-type: application/x-www-form-urlencoded"],
+      "query": "info_hash={infohash}&peer_id={peerid}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}&azver=3"
+    },
+    {
+      "name": "Azureus 3.0.4.2", "userAgent": "Azureus 3.0.4.2;Windows XP;Java 1.5.0_07", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-AZ3042-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Azureus 3.0.4.2;Windows XP;Java 1.5.0_07", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2", "Content-type: application/x-www-form-urlencoded"],
+      "query": "info_hash={infohash}&peer_id={peerid}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}&azver=3"
+    },
+    {
+      "name": "Azureus 3.0.3.4", "userAgent": "Azureus 3.0.3.4;Windows XP;Java 1.6.0_03", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-AZ3034-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Azureus 3.0.3.4;Windows XP;Java 1.6.0_03", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2"],
+      "query": "info_hash={infohash}&peer_id={peerid}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}&azver=3"
+    },
+    {
+      "name": "Azureus 3.0.2.2", "userAgent": "Azureus 3.0.2.2;Windows XP;Java 1.6.0_01", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-AZ3022-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Azureus 3.0.2.2;Windows XP;Java 1.6.0_01", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2"],
+      "query": "info_hash={infohash}&peer_id={peerid}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}&azver=3"
+    },
+    {
+      "name": "Azureus 2.5.0.4", "userAgent": "Azureus 2.5.0.4;Windows XP;Java 1.5.0_10", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "-AZ2504-", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: Azureus 2.5.0.4;Windows XP;Java 1.5.0_10", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2", "Content-type: application/x-www-form-urlencoded"],
+      "query": "info_hash={infohash}&peer_id={peerid}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}&azver=3"
+    },
+    {
+      "name": "BitTorrent 6.0.3 (8642)", "userAgent": "BitTorrent/6030", "defaultPeerCount": 200,
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "M6-0-3--", "peerId": { "kind": "Random", "length": 12, "urlEncode": true },
+      "headers": ["Host: {host}", "User-Agent: BitTorrent/6030", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1"
+    },
+    {
+      "name": "ABC 3.1", "userAgent": "ABC/ABC-3.1.0", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 6 },
+      "peerIdPrefix": "A310--", "peerId": { "kind": "Alphanumeric", "length": 14 },
+      "headers": ["Host: {host}", "User-Agent: ABC/ABC-3.1.0", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&trackerid=48&no_peer_id=1&compact=1{event}&key={key}"
+    },
+    {
+      "name": "BitLord 1.1", "userAgent": "BitTorrent/3.4.2", "defaultPeerCount": 200, "httpProtocol": "HTTP/1.0", "hashUpperCase": true,
+      "key": { "kind": "Numeric", "length": 4 },
+      "peerIdPrefix": "exbc%01%01LORDCz%03%92", "peerId": { "kind": "Random", "length": 6, "urlEncode": true, "upperCase": true },
+      "headers": ["User-Agent: BitTorrent/3.4.2", "Connection: close", "Accept-Encoding: gzip, deflate", "Host: {host}", "Cache-Control: no-cache"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&natmapped=1&uploaded={uploaded}&downloaded={downloaded}&left={left}&numwant=200&compact=1&no_peer_id=1&key={key}{event}"
+    },
+    {
+      "name": "BTuga 2.1.8", "userAgent": "BTuga/Revolution-2.6", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 6 },
+      "peerIdPrefix": "R26---", "peerId": { "kind": "Alphanumeric", "length": 14 },
+      "headers": ["Host: {host}", "Accept-Encoding: gzip", "User-Agent: BTuga/Revolution-2.6"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&no_peer_id=1&compact=1{event}&key={key}"
+    },
+    {
+      "name": "BitTornado 0.3.17", "userAgent": "BitTornado/T-0.3.17", "defaultPeerCount": 200, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 6 },
+      "peerIdPrefix": "T03H-----", "peerId": { "kind": "Alphanumeric", "length": 11 },
+      "headers": ["Host: {host}", "Accept-Encoding: gzip", "User-Agent: BitTornado/T-0.3.17"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&no_peer_id=1&compact=1{event}&key={key}"
+    },
+    {
+      "name": "Burst 3.1.0b", "userAgent": "BitTorrent/brst1.1.3", "defaultPeerCount": 200, "httpProtocol": "HTTP/1.0", "hashUpperCase": true,
+      "key": { "kind": "Hex", "length": 8 },
+      "peerIdPrefix": "Mbrst1-1-3", "peerId": { "kind": "Hex", "length": 10 },
+      "headers": ["Host: {host}", "Accept-Encoding: gzip", "User-Agent: BitTorrent/brst1.1.3"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&key={key}&uploaded={uploaded}&downloaded={downloaded}&left={left}&compact=1{event}"
+    },
+    {
+      "name": "BitTyrant 1.1", "userAgent": "AzureusBitTyrant 2.5.0.0BitTyrant;Windows XP;Java 1.5.0_10", "defaultPeerCount": 50, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "AZ2500BT", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["User-Agent: AzureusBitTyrant 2.5.0.0BitTyrant;Windows XP;Java 1.5.0_10", "Connection: close", "Accept-Encoding: gzip", "Host: {host}", "Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2", "Proxy-Connection: keep-alive", "Content-type: application/x-www-form-urlencoded"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&supportcrypto=1&port={port}&azudp={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&numwant={numwant}&no_peer_id=1&compact=1&key={key}"
+    },
+    {
+      "name": "BitSpirit 3.6.0.200", "userAgent": "BTSP/3602", "defaultPeerCount": 200, "httpProtocol": "HTTP/1.0",
+      "key": { "kind": "Hex", "length": 8, "upperCase": true },
+      "peerIdPrefix": "%2dSP3602", "peerId": { "kind": "Random", "length": 13, "urlEncode": true },
+      "headers": ["User-Agent: BTSP/3602", "Host: {host}", "Accept_Encoding: gzip", "Connection: close"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&key={key}&compact=1&numwant={numwant}&no_peer_id=1"
+    },
+    {
+      "name": "BitSpirit 3.1.0.077", "userAgent": "BitTorrent/4.1.2", "defaultPeerCount": 200, "httpProtocol": "HTTP/1.0",
+      "key": { "kind": "Numeric", "length": 3 },
+      "peerIdPrefix": "%00%03BS", "peerId": { "kind": "Random", "length": 16, "urlEncode": true },
+      "headers": ["User-Agent: BitTorrent/4.1.2", "Host: {host}", "Accept-Encoding: gzip", "Connection: close"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}&key={key}&compact=1&numwant={numwant}"
+    },
+    {
+      "name": "Gnome BT 0.0.28-1", "userAgent": "Python-urllib/2.5", "defaultPeerCount": 100, "hashUpperCase": true,
+      "key": { "kind": "Alphanumeric", "length": 8 },
+      "peerIdPrefix": "M3-4-2--", "peerId": { "kind": "Alphanumeric", "length": 12 },
+      "headers": ["Host: {host}", "User-Agent: Python-urllib/2.5", "Connection: close", "Accept-Encoding: gzip"],
+      "query": "info_hash={infohash}&peer_id={peerid}&port={port}&key={key}&uploaded={uploaded}&downloaded={downloaded}&left={left}&compact=1{event}"
     }
   ]
 }

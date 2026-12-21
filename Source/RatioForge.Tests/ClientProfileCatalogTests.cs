@@ -2,13 +2,14 @@ namespace RatioForge.Tests
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
 
     using NUnit.Framework;
 
     using RatioForge;
 
     [TestFixture]
-    public class TorrentClientFactoryTests
+    public class ClientProfileCatalogTests
     {
         private static readonly IReadOnlyDictionary<string, string> ExpectedPeerIdPrefixes = new Dictionary<string, string>
         {
@@ -68,15 +69,18 @@ namespace RatioForge.Tests
             ["qBittorrent 4.2.3"] = "-qB4230-",
         };
 
+        internal static TorrentClient CreateClient(string clientName) =>
+            ClientProfileCatalog.All.Single(profile => profile.Name == clientName).CreateClient();
+
         public static IEnumerable<string> ClientNames()
         {
             return ExpectedPeerIdPrefixes.Keys;
         }
 
         [TestCaseSource(nameof(ClientNames))]
-        public void GetClientShouldReturnPeerIdForSelectedClient(string clientName)
+        public void ProfileShouldGenerateItsOwnPeerId(string clientName)
         {
-            TorrentClient client = TorrentClientFactory.GetClient(clientName);
+            TorrentClient client = CreateClient(clientName);
 
             Assert.Multiple((Action)(() =>
             {
@@ -98,11 +102,24 @@ namespace RatioForge.Tests
         [TestCase("qBittorrent 4.5.5", "qBittorrent/4.5.5")]
         [TestCase("qBittorrent 4.4.5", "qBittorrent/4.4.5")]
         [TestCase("qBittorrent 4.2.3", "qBittorrent/4.2.3")]
-        public void GetClientShouldUseVersionSpecificUserAgent(string clientName, string userAgent)
+        public void ProfileShouldUseVersionSpecificUserAgent(string clientName, string userAgent)
         {
-            TorrentClient client = TorrentClientFactory.GetClient(clientName);
+            TorrentClient client = CreateClient(clientName);
 
             Assert.That(client.Headers, Does.Contain("User-Agent: " + userAgent));
+        }
+
+        [Test]
+        public void EveryProfileShouldSendASingleLineUserAgentMatchingItsHeaders()
+        {
+            Assert.Multiple((Action)(() =>
+            {
+                foreach (ClientProfile profile in ClientProfileCatalog.All)
+                {
+                    Assert.That(profile.UserAgent.IndexOfAny(['\r', '\n']), Is.EqualTo(-1), profile.Name);
+                    Assert.That(profile.Definition.Headers, Has.One.EqualTo("User-Agent: " + profile.UserAgent), profile.Name);
+                }
+            }));
         }
 
         private static byte[] DecodeUrlEncodedPeerId(string peerId)

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Client profiles:** All 65 built-in profiles now live in `clients.json`. The 53 older ones were defined in code; they can now be exported from Settings like the others.
+
+### Fixed
+- **BitTyrant 1.1:** The `User-Agent` sent to HTTP trackers no longer contains the other header lines of the profile.
+
 ### Removed
 - **Historical sources:** Removed the unused RatioMaker 0.5.1 C++ sources from `Useful Files`; they remain available in the Git history.
 

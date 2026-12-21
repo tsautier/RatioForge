@@ -12,7 +12,7 @@ namespace RatioForge.Tests
         [Test]
         public void AnnounceShouldApplyClientTemplateAndNormalizeCounters()
         {
-            TorrentClient client = TorrentClientFactory.GetClient("qBittorrent 5.1.2");
+            TorrentClient client = ClientProfileCatalogTests.CreateClient("qBittorrent 5.1.2");
             var torrent = CreateTorrentInfo("https://tracker.example/announce?passkey=abc");
 
             string result = TrackerUrlBuilder.BuildAnnounce(torrent, client, "&event=started", "192.0.2.10");
@@ -32,7 +32,7 @@ namespace RatioForge.Tests
         [Test]
         public void StoppedAnnounceShouldRequestNoPeers()
         {
-            TorrentClient client = TorrentClientFactory.GetClient("qBittorrent 5.2.3");
+            TorrentClient client = ClientProfileCatalogTests.CreateClient("qBittorrent 5.2.3");
             var torrent = CreateTorrentInfo("https://tracker.example/announce");
             torrent.numberOfPeers = "200";
 
@@ -48,7 +48,7 @@ namespace RatioForge.Tests
         [TestCase("Deluge 0.5.8.6")]
         public void DelugeAnnounceShouldInsertEventExactlyOnce(string clientName)
         {
-            TorrentClient client = TorrentClientFactory.GetClient(clientName);
+            TorrentClient client = ClientProfileCatalogTests.CreateClient(clientName);
             var torrent = CreateTorrentInfo("https://tracker.example/announce");
 
             string result = TrackerUrlBuilder.BuildAnnounce(torrent, client, "&event=started", "192.0.2.10");
@@ -63,7 +63,7 @@ namespace RatioForge.Tests
         [Test]
         public void ScrapeShouldReplaceLastAnnounceSegmentAndPreservePasskey()
         {
-            TorrentClient client = TorrentClientFactory.GetClient("qBittorrent 5.1.2");
+            TorrentClient client = ClientProfileCatalogTests.CreateClient("qBittorrent 5.1.2");
             var torrent = CreateTorrentInfo("https://tracker.example/announce/secret/announce?token=abc");
 
             string result = TrackerUrlBuilder.BuildScrape(torrent, client);
@@ -76,7 +76,7 @@ namespace RatioForge.Tests
         [Test]
         public void ScrapeShouldReturnEmptyWhenTrackerHasNoAnnounceSegment()
         {
-            TorrentClient client = TorrentClientFactory.GetClient("qBittorrent 5.1.2");
+            TorrentClient client = ClientProfileCatalogTests.CreateClient("qBittorrent 5.1.2");
             var torrent = CreateTorrentInfo("https://tracker.example/tracker");
 
             Assert.That(TrackerUrlBuilder.BuildScrape(torrent, client), Is.Empty);
@@ -85,7 +85,7 @@ namespace RatioForge.Tests
         [Test]
         public void ScrapeShouldReplaceAnnounceCaseInsensitively()
         {
-            TorrentClient client = TorrentClientFactory.GetClient("qBittorrent 5.1.3");
+            TorrentClient client = ClientProfileCatalogTests.CreateClient("qBittorrent 5.1.3");
             var torrent = CreateTorrentInfo("https://tracker.example/ANNOUNCE?token=abc");
 
             string result = TrackerUrlBuilder.BuildScrape(torrent, client);
