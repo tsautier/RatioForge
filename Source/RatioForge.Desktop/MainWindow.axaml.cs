@@ -168,14 +168,17 @@ public partial class MainWindow : Window
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType("BitTorrent metainfo") { Patterns = ["*.torrent"] }],
         });
-        if (files.Count == 0)
+        if (files.Count > 0)
         {
-            return;
+            await LoadTorrentAsync(files[0].Path.LocalPath);
         }
+    }
 
+    private async Task LoadTorrentAsync(string path)
+    {
         try
         {
-            TorrentDocument loadedTorrent = TorrentDocument.Load(files[0].Path.LocalPath);
+            TorrentDocument loadedTorrent = TorrentDocument.Load(path);
             if (sessionCancellation is not null)
             {
                 await EndSessionAsync("Session stopped", "Session stopped before loading another torrent.");
