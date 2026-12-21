@@ -103,12 +103,11 @@ RatioForge loads its built-in emulations from `clients.json`. Settings can expor
 
 Supported random kinds are `Alphanumeric`, `LowerAlphanumeric`, `Numeric`, `Hex`, `Random`, `UrlSafe`, `TransmissionChecksum`, and `HexRange`. A malformed custom file is ignored, reported in Activity, and never replaces the built-in catalog.
 
-## What's New in 1.2.6 (RatioForge)
+## What's New in 1.2.7 (RatioForge)
 
-- **Security**: Malformed or oversized tracker responses are rejected instead of crashing the application
-- **Privacy**: Passkeys in `udp://` tracker URLs are redacted from activity, `debug.log`, and copied diagnostics
-- **Completed event**: `completed` is no longer lost when a download finishes during another announce, and is retried until a tracker accepts it
-- **Maintenance**: Avalonia 12.2.1
+- **Client profiles**: All 65 built-in profiles are in `clients.json` and can be exported, edited, and imported from Settings
+- **BitTyrant 1.1**: The `User-Agent` sent to HTTP trackers is correct again
+- **Maintenance**: Avalonia 12.2.2
 
 See [CHANGELOG.md](CHANGELOG.md) for full version history.
 The current compatibility review is recorded in the [September 2026 client profile audit](docs/client-profile-audit-2026-09-21.md).

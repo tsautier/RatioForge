@@ -5,10 +5,12 @@ All notable changes to RatioForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.7] - 2026-12-22
 
 ### Changed
-- **Client profiles:** All 65 built-in profiles now live in `clients.json`. The 53 older ones were defined in code; they can now be exported from Settings like the others.
+- **Client profiles:** All 65 built-in profiles now live in `clients.json`. The 53 older ones were defined in code; they can now be exported from Settings like the others. Profiles added by a custom catalog are now listed after all built-in ones.
+- **Dependencies:** Updated Avalonia desktop packages to 12.2.2 and NUnit.Analyzers to 4.16.0.
+- **Tests:** Complete desktop sessions now run against local HTTP and UDP trackers on every platform, and CI fails when a coverage report is missing.
 
 ### Fixed
 - **BitTyrant 1.1:** The `User-Agent` sent to HTTP trackers no longer contains the other header lines of the profile.
@@ -456,6 +458,7 @@ For complete historical changelog, see [HISTORY.TXT](HISTORY.TXT)
 
 [1.1.2]: https://github.com/tsautier/RatioForge/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/tsautier/RatioForge/compare/v1.1.0...v1.1.1
+[1.2.7]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.7
 [1.2.6]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.6
 [1.2.5]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.5
 [1.2.4]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.4
