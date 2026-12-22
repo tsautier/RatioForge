@@ -271,6 +271,35 @@ public sealed class SettingsWindowTests
     }
 
     [AvaloniaTest]
+    [TestCase("Transmission 3.00", "Transmission 3.00", 33)]
+    [TestCase("Client A", ClientProfileCatalog.DefaultProfileName, 200)]
+    public void ImportedClientsShouldReachTheMainWindowEvenWhenSettingsAreCancelled(
+        string selected, string expected, int expectedPeers)
+    {
+        ImportSingleClient("Client A");
+        var main = new MainWindow();
+        ComboBox clients = Find<ComboBox>(main, "ClientCombo");
+        clients.SelectedItem = clients.Items.Cast<ClientProfile>().Single(profile => profile.Name == selected);
+        Find<NumericUpDown>(main, "PeerCountBox").Value = 33;
+        string? identity = Find<TextBox>(main, "PeerIdBox").Text;
+
+        CompleteSettings(main, saved: false);
+        Assert.That(Find<TextBox>(main, "PeerIdBox").Text, Is.EqualTo(identity), "Nothing was imported since the window opened.");
+
+        ImportSingleClient("Client B");
+        CompleteSettings(main, saved: false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(
+                clients.Items.Cast<ClientProfile>().Select(profile => profile.Name),
+                Does.Contain("Client B").And.Not.Contain("Client A"));
+            Assert.That(clients.SelectedItem?.ToString(), Is.EqualTo(expected));
+            Assert.That(Find<NumericUpDown>(main, "PeerCountBox").Value, Is.EqualTo(expectedPeers));
+        });
+    }
+
+    [AvaloniaTest]
     public void SettingsShouldOpenWhenTheirClientIsNoLongerInTheCatalog()
     {
         var settings = new ApplicationSettings { DefaultProfileName = "Removed client" };
@@ -356,6 +385,20 @@ public sealed class SettingsWindowTests
 
     private static string? VisibleText(Window window, string name) =>
         Find<TextBlock>(window, name) is { IsVisible: true } text ? text.Text : null;
+
+    private static void ImportSingleClient(string name)
+    {
+        string file = Path.Combine(ApplicationDataDirectory.Current, "single-client.json");
+        Directory.CreateDirectory(ApplicationDataDirectory.Current);
+        File.WriteAllText(file, $$"""
+            { "clients": [{ "name": "{{name}}", "userAgent": "Test/1", "query": "port={port}",
+              "key": { "kind": "Hex", "length": 8 }, "peerIdPrefix": "-TE1000-", "peerId": { "kind": "Hex", "length": 12 } }] }
+            """);
+        Invoke(new SettingsWindow(new ApplicationSettings()), "ImportClientProfiles", file);
+    }
+
+    private static void CompleteSettings(MainWindow window, bool saved) =>
+        typeof(MainWindow).GetMethod("CompleteSettings", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [saved]);
 
     private static void Invoke(Window window, string method, string path) =>
         typeof(SettingsWindow).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [path]);

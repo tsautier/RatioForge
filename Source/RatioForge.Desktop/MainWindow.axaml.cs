@@ -109,9 +109,15 @@ public partial class MainWindow : Window
     private async Task ShowSettingsAsync()
     {
         var window = new SettingsWindow(settings);
-        bool saved = await window.ShowDialog<bool>(this);
+        CompleteSettings(await window.ShowDialog<bool>(this));
+    }
+
+    private void CompleteSettings(bool saved)
+    {
         if (!saved)
         {
+            // Client imports apply immediately, even when the other settings are cancelled.
+            RefreshClients();
             return;
         }
 
@@ -127,6 +133,25 @@ public partial class MainWindow : Window
         {
             StatusText.Text = "Could not save settings";
             AddActivity("ERROR " + exception.Message, force: true);
+        }
+    }
+
+    private void RefreshClients()
+    {
+        if (ReferenceEquals(ClientCombo.ItemsSource, ClientProfileCatalog.All))
+        {
+            return;
+        }
+
+        string? selectedName = (ClientCombo.SelectedItem as ClientProfile)?.Name;
+        decimal? peerCount = PeerCountBox.Value;
+        ClientProfile? selected = ClientProfileCatalog.All.FirstOrDefault(profile => profile.Name == selectedName);
+        ClientCombo.ItemsSource = ClientProfileCatalog.All;
+        ClientCombo.SelectedItem = selected ?? ClientProfileCatalog.Default;
+        if (selected is not null)
+        {
+            // Selecting a client resets the peer count: keep the user's value when the client did not change.
+            PeerCountBox.Value = peerCount;
         }
     }
 
