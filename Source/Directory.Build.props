@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <RatioForgeVersion>1.2.9</RatioForgeVersion>
+    <RatioForgeVersion>1.2.10</RatioForgeVersion>
     <Version>$(RatioForgeVersion)</Version>
     <VersionPrefix>$(RatioForgeVersion)</VersionPrefix>
     <AssemblyVersion>$(RatioForgeVersion).0</AssemblyVersion>

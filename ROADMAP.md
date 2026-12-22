@@ -50,6 +50,7 @@ Additional 1.2.x maintenance:
 - Completed in 1.2.7: every built-in client profile is data-driven, and complete desktop sessions are tested against local HTTP and UDP trackers.
 - Completed in 1.2.8: profile headers and HTTP versions are sent to trackers, and the settings window is covered by automated tests.
 - Completed in 1.2.9: network diagnostics are bounded in time, report every failure, and are covered by automated tests.
+- Completed in 1.2.10: verified updates that cannot be opened are reported as downloaded.
 - Completed in 1.2.0: structured announce history covers tracker communication and readable diagnostics cover common network and proxy failures.
 - Continue improving error handling as new tracker and malformed torrent cases are reported.
 - Completed early: sample torrent fixtures now cover parser and tracker behavior; continue extending them when regressions are found.

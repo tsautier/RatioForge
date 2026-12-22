@@ -105,11 +105,9 @@ Announces to HTTP(S) trackers send `headers` in the listed order, using the opti
 
 Supported random kinds are `Alphanumeric`, `LowerAlphanumeric`, `Numeric`, `Hex`, `Random`, `UrlSafe`, `TransmissionChecksum`, and `HexRange`. A malformed custom file is ignored, reported in Activity, and never replaces the built-in catalog.
 
-## What's New in 1.2.9 (RatioForge)
+## What's New in 1.2.10 (RatioForge)
 
-- **Network diagnostics**: Unexpected answers and invalid settings are reported as failed checks, and no check can wait forever
-- **Accuracy**: Every tracker address is tried, and a proxy that refuses the credentials is reported as a failure
-- **Window**: Closing the diagnostics stops the remaining checks
+- **Updates**: A verified update that the system cannot open is reported as downloaded, with where to find it, instead of as a failed download
 
 See [CHANGELOG.md](CHANGELOG.md) for full version history.
 The current compatibility review is recorded in the [September 2026 client profile audit](docs/client-profile-audit-2026-09-21.md).
