@@ -25,6 +25,9 @@ public partial class MainWindow : Window
     private readonly TrackerAnnounceClient announceClient = new();
     private readonly ReleaseUpdateChecker updateChecker = new();
     private readonly ReleasePackageDownloader updateDownloader = new();
+    private readonly string updateDirectory = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+    private readonly Action<string> openFile = path => Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     private readonly ApplicationSettings settings;
     private readonly string currentVersion;
     private ClientIdentity? clientIdentity;
@@ -999,12 +1002,20 @@ public partial class MainWindow : Window
         AddActivity("Downloading the platform-specific update package.");
         try
         {
-            string downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-            string path = await updateDownloader.DownloadAndVerifyAsync(availableUpdate, downloads);
+            string path = await updateDownloader.DownloadAndVerifyAsync(availableUpdate, updateDirectory);
             StatusText.Text = "Update downloaded and verified";
             AddActivity($"Update downloaded and SHA256 verified: {Path.GetFileName(path)}.");
             AddDebug($"Verified update package: file={path}; version={availableUpdate.LatestVersion}");
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            try
+            {
+                openFile(path);
+            }
+            catch (Exception exception)
+            {
+                // The package is valid and saved: only opening it failed.
+                AddActivity($"Could not open {Path.GetFileName(path)}; open it from the Downloads folder.", force: true);
+                AddDebug($"Update package not opened: type={exception.GetType().FullName}; message={exception.Message}");
+            }
         }
         catch (Exception exception)
         {

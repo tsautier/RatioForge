@@ -140,6 +140,49 @@ public sealed class NetworkAndUpdateWindowTests
     }
 
     [AvaloniaTest]
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task VerifiedDownloadShouldBeReportedEvenWhenItCannotBeOpened(bool canOpen)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), $"ratioforge-update-{Guid.NewGuid():N}");
+        try
+        {
+            MainWindow main = OpenMainWindow("v99.0.0", servesPackage: true);
+            string? opened = null;
+            SetField(main, "updateDirectory", directory);
+            SetField(main, "openFile", (Action<string>)(path =>
+            {
+                opened = path;
+                if (!canOpen)
+                {
+                    throw new System.ComponentModel.Win32Exception("No application is associated.");
+                }
+            }));
+            UpdateCheckWindow dialog = await CheckManuallyAsync(main);
+
+            Click(dialog, "Download verified update");
+            await WaitForAsync(() => opened is not null, () => Find<TextBlock>(main, "StatusText").Text);
+            await Task.Delay(100);
+
+            string activity = string.Join('\n', Find<ListBox>(main, "ActivityList").Items.Cast<object>());
+            Assert.Multiple(() =>
+            {
+                Assert.That(Directory.GetFiles(directory), Is.EqualTo(new[] { opened }));
+                Assert.That(Find<TextBlock>(main, "StatusText").Text, Is.EqualTo("Update downloaded and verified"));
+                Assert.That(activity.Contains("open it from the Downloads folder", StringComparison.Ordinal), Is.EqualTo(!canOpen));
+            });
+            main.Close();
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+    }
+
+    [AvaloniaTest]
     public async Task AutomaticCheckShouldStaySilentWhenGitHubIsUnreachable()
     {
         MainWindow main = OpenMainWindow(tag: null);
@@ -156,10 +199,10 @@ public sealed class NetworkAndUpdateWindowTests
         main.Close();
     }
 
-    private static MainWindow OpenMainWindow(string? tag)
+    private static MainWindow OpenMainWindow(string? tag, bool servesPackage = false)
     {
         var main = new MainWindow();
-        var http = new HttpClient(new FakeGitHub(tag));
+        var http = new HttpClient(new FakeGitHub(tag, servesPackage));
         SetField(main, "updateChecker", new ReleaseUpdateChecker(http));
         SetField(main, "updateDownloader", new ReleasePackageDownloader(http));
         main.Show();
@@ -203,23 +246,35 @@ public sealed class NetworkAndUpdateWindowTests
         window.GetLogicalDescendants().OfType<Button>().Single(button => button.Content as string == content)
             .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-    private sealed class FakeGitHub(string? tag) : HttpMessageHandler
+    private sealed class FakeGitHub(string? tag, bool servesPackage) : HttpMessageHandler
     {
+        private static readonly string ArchiveName =
+            $"RatioForge-9-{ReleaseUpdateChecker.CurrentRuntimeIdentifier()}{(OperatingSystem.IsWindows() ? ".zip" : ".tar.gz")}";
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            if (tag is null || request.RequestUri!.AbsoluteUri != ReleaseUpdateChecker.LatestReleaseApiUrl)
+            string url = request.RequestUri!.AbsoluteUri;
+            if (servesPackage && url.StartsWith("https://github.invalid/", StringComparison.Ordinal))
+            {
+                string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData("x"u8));
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(url.EndsWith(".sha256", StringComparison.Ordinal) ? $"{hash}  {ArchiveName}\n" : "x"),
+                });
+            }
+
+            if (tag is null || url != ReleaseUpdateChecker.LatestReleaseApiUrl)
             {
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
             }
 
             string runtime = ReleaseUpdateChecker.CurrentRuntimeIdentifier();
-            string archive = $"RatioForge-9-{runtime}{(OperatingSystem.IsWindows() ? ".zip" : ".tar.gz")}";
             string Asset(string name) => $$"""{ "name": "{{name}}", "browser_download_url": "https://github.invalid/{{name}}", "size": 1 }""";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent($$"""
                     { "tag_name": "{{tag}}", "html_url": "https://github.invalid/release", "body": "Release notes",
-                      "assets": [{{Asset(archive)}}, {{Asset($"RatioForge-9-{runtime}.sha256")}}] }
+                      "assets": [{{Asset(ArchiveName)}}, {{Asset($"RatioForge-9-{runtime}.sha256")}}] }
                     """),
             });
         }
