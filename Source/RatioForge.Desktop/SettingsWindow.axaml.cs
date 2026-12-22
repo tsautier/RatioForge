@@ -19,6 +19,7 @@ public partial class SettingsWindow : Window
     ];
     private readonly ApplicationSettings settings;
     private readonly ObservableCollection<SessionProfile> sessionProfiles;
+    private readonly ObservableCollection<string> addresses;
 
     public SettingsWindow()
         : this(new ApplicationSettings())
@@ -34,20 +35,10 @@ public partial class SettingsWindow : Window
         ThemeModeCombo.ItemsSource = Enum.GetValues<ApplicationThemeMode>();
         ThemeModeCombo.SelectedItem = settings.ThemeMode;
         ProfileCombo.ItemsSource = ClientProfileCatalog.All;
-        ProfileCombo.SelectedItem = ClientProfileCatalog.All.First(
-            profile => profile.Name == settings.DefaultProfileName);
-
-        var addresses = new List<string> { AutomaticAddress };
-        addresses.AddRange(NetworkAddressCatalog.GetLocalAddresses());
-        if (!string.IsNullOrWhiteSpace(settings.LocalAddress) && !addresses.Contains(settings.LocalAddress, StringComparer.Ordinal))
-        {
-            addresses.Add(settings.LocalAddress);
-        }
-
+        SelectClient(settings.DefaultProfileName);
+        addresses = [AutomaticAddress, .. NetworkAddressCatalog.GetLocalAddresses()];
         AddressCombo.ItemsSource = addresses;
-        AddressCombo.SelectedItem = string.IsNullOrWhiteSpace(settings.LocalAddress)
-            ? AutomaticAddress
-            : settings.LocalAddress;
+        SelectAddress(settings.LocalAddress);
         PortBox.Value = settings.Port;
         PeerCountBox.Value = settings.PeerCount;
         UploadRateBox.Value = settings.UploadRateKib;
@@ -84,6 +75,31 @@ public partial class SettingsWindow : Window
         ValidateRandomBounds();
         SessionProfilesList.SelectedItem = sessionProfiles.FirstOrDefault(profile =>
             profile.Name.Equals(settings.SelectedSessionProfileName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Selects a client, or the default one when a catalog import removed it.</summary>
+    private void SelectClient(string name) =>
+        ProfileCombo.SelectedItem = ClientProfileCatalog.All.FirstOrDefault(profile => profile.Name == name)
+            ?? ClientProfileCatalog.Default;
+
+    /// <summary>
+    /// Selects a source address. One that is currently absent, such as a disconnected VPN, stays listed:
+    /// falling back to automatic would silently announce from another address.
+    /// </summary>
+    private void SelectAddress(string address)
+    {
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            AddressCombo.SelectedItem = AutomaticAddress;
+            return;
+        }
+
+        if (!addresses.Contains(address))
+        {
+            addresses.Add(address);
+        }
+
+        AddressCombo.SelectedItem = address;
     }
 
     private void ProxyModeCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e) => UpdateProxyFields();
@@ -159,7 +175,16 @@ public partial class SettingsWindow : Window
         }
 
         var snapshot = new ApplicationSettings();
-        profile.ApplyTo(snapshot);
+        try
+        {
+            profile.ApplyTo(snapshot);
+        }
+        catch (FormatException exception)
+        {
+            ShowValidation($"Could not load '{profile.Name}': {exception.Message}");
+            return;
+        }
+
         ApplySessionControls(snapshot);
         SessionProfileNameBox.Text = profile.Name;
         HideValidation();
@@ -182,17 +207,20 @@ public partial class SettingsWindow : Window
         SessionProfile profile = SessionProfile.FromSettings(name, CaptureSessionControls());
         SessionProfile? existing = sessionProfiles.FirstOrDefault(item =>
             item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (!TryStoreProfiles(sessionProfiles.Where(item => item != existing).Append(profile)))
+        {
+            return;
+        }
+
         if (existing is not null)
         {
-            int index = sessionProfiles.IndexOf(existing);
-            sessionProfiles[index] = profile;
+            sessionProfiles[sessionProfiles.IndexOf(existing)] = profile;
         }
         else
         {
             sessionProfiles.Add(profile);
         }
 
-        SessionProfileStore.Save(sessionProfiles);
         SessionProfilesList.SelectedItem = profile;
         HideValidation();
     }
@@ -205,10 +233,29 @@ public partial class SettingsWindow : Window
             return;
         }
 
+        if (!TryStoreProfiles(sessionProfiles.Where(item => item != profile)))
+        {
+            return;
+        }
+
         sessionProfiles.Remove(profile);
-        SessionProfileStore.Save(sessionProfiles);
         SessionProfileNameBox.Text = string.Empty;
         HideValidation();
+    }
+
+    /// <summary>Writes the profiles before the list changes, so that it never shows something that was not stored.</summary>
+    private bool TryStoreProfiles(IEnumerable<SessionProfile> profiles)
+    {
+        try
+        {
+            SessionProfileStore.Save(profiles);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or FormatException)
+        {
+            ShowValidation("Could not save session profiles: " + exception.Message);
+            return false;
+        }
     }
 
     private void ImportSessionProfiles_Click(object? sender, RoutedEventArgs e) =>
@@ -217,22 +264,29 @@ public partial class SettingsWindow : Window
     private async Task ImportSessionProfilesAsync()
     {
         IStorageFile? file = await PickJsonFileAsync("Import session profiles");
-        if (file is null)
+        if (file is not null)
         {
-            return;
+            ImportSessionProfiles(file.Path.LocalPath);
         }
+    }
 
+    private void ImportSessionProfiles(string path)
+    {
         try
         {
-            IReadOnlyList<SessionProfile> imported = SessionProfileStore.Import(file.Path.LocalPath);
+            IReadOnlyList<SessionProfile> imported = SessionProfileStore.Import(path);
             IReadOnlyList<SessionProfile> merged = SessionProfileStore.Merge(sessionProfiles, imported);
+            if (!TryStoreProfiles(merged))
+            {
+                return;
+            }
+
             sessionProfiles.Clear();
             foreach (SessionProfile profile in merged)
             {
                 sessionProfiles.Add(profile);
             }
 
-            SessionProfileStore.Save(sessionProfiles);
             ShowNotice($"Imported {imported.Count} session profile(s). Existing names were replaced.");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
@@ -247,14 +301,17 @@ public partial class SettingsWindow : Window
     private async Task ExportSessionProfilesAsync()
     {
         IStorageFile? file = await SaveJsonFileAsync("Export session profiles", "ratioforge-session-profiles.json");
-        if (file is null)
+        if (file is not null)
         {
-            return;
+            ExportSessionProfiles(file.Path.LocalPath);
         }
+    }
 
+    private void ExportSessionProfiles(string path)
+    {
         try
         {
-            SessionProfileStore.Export(sessionProfiles, file.Path.LocalPath);
+            SessionProfileStore.Export(sessionProfiles, path);
             ShowNotice($"Exported {sessionProfiles.Count} session profile(s). Proxy passwords are never included.");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -269,18 +326,20 @@ public partial class SettingsWindow : Window
     private async Task ImportClientProfilesAsync()
     {
         IStorageFile? file = await PickJsonFileAsync("Import client profiles");
-        if (file is null)
+        if (file is not null)
         {
-            return;
+            ImportClientProfiles(file.Path.LocalPath);
         }
+    }
 
+    private void ImportClientProfiles(string path)
+    {
         try
         {
             string selectedName = (ProfileCombo.SelectedItem as ClientProfile)?.Name ?? settings.DefaultProfileName;
-            int imported = ClientProfileCatalog.Import(file.Path.LocalPath);
+            int imported = ClientProfileCatalog.Import(path);
             ProfileCombo.ItemsSource = ClientProfileCatalog.All;
-            ProfileCombo.SelectedItem = ClientProfileCatalog.All.FirstOrDefault(profile => profile.Name == selectedName)
-                ?? ClientProfileCatalog.Default;
+            SelectClient(selectedName);
             ClientCatalogPathBox.Text = ClientProfileCatalog.UserCatalogPath;
             ShowNotice($"Imported {imported} client profile(s) into the application-data catalog.");
         }
@@ -296,14 +355,17 @@ public partial class SettingsWindow : Window
     private async Task ExportClientProfilesAsync()
     {
         IStorageFile? file = await SaveJsonFileAsync("Export client profiles", "ratioforge-client-profiles.json");
-        if (file is null)
+        if (file is not null)
         {
-            return;
+            ExportClientProfiles(file.Path.LocalPath);
         }
+    }
 
+    private void ExportClientProfiles(string path)
+    {
         try
         {
-            ClientProfileCatalog.Export(file.Path.LocalPath);
+            ClientProfileCatalog.Export(path);
             ShowNotice($"Exported {ClientProfileCatalog.Definitions.Count} data-driven client profile(s).");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -374,8 +436,8 @@ public partial class SettingsWindow : Window
 
     private void ApplySessionControls(ApplicationSettings source)
     {
-        ProfileCombo.SelectedItem = ClientProfileCatalog.All.First(profile => profile.Name == source.DefaultProfileName);
-        AddressCombo.SelectedItem = string.IsNullOrWhiteSpace(source.LocalAddress) ? AutomaticAddress : source.LocalAddress;
+        SelectClient(source.DefaultProfileName);
+        SelectAddress(source.LocalAddress);
         PortBox.Value = source.Port;
         PeerCountBox.Value = source.PeerCount;
         UploadRateBox.Value = source.UploadRateKib;

@@ -30,10 +30,7 @@ public static class ClientProfileCatalog
     }
 
     /// <summary>Path of the optional user catalog that adds or replaces profiles at startup.</summary>
-    public static string UserCatalogPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "RatioForge",
-        "clients.json");
+    public static string UserCatalogPath => Path.Combine(ApplicationDataDirectory.Current, "clients.json");
 
     /// <summary>Gets a warning when a custom catalog was ignored.</summary>
     public static string LoadWarning { get; private set; } = string.Empty;

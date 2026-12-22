@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Profile headers:** HTTP(S) announces now send the headers and the HTTP version declared by the selected client profile, in the declared order. Previously only the `User-Agent` was used. `Host` is always generated and sent first, and `Content-*` headers are not sent because an announce has no body.
+- **Source address in session profiles:** Loading a session profile whose source address is currently absent, such as a disconnected VPN, keeps that address instead of silently switching to automatic.
+- **Settings window:** It opens again when the default client is no longer in the catalog, and profiles that cannot be loaded or written are reported in the window instead of raising an unhandled error.
 
 ## [1.2.7] - 2026-12-22
 

@@ -128,10 +128,7 @@ public static class DebugLogStore
 
     private static readonly object SyncRoot = new();
 
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "RatioForge",
-        "debug.log");
+    public static string DefaultPath => Path.Combine(ApplicationDataDirectory.Current, "debug.log");
 
     public static void Append(string message, string? path = null, long maximumBytes = MaximumBytes)
     {
@@ -189,10 +186,7 @@ public static class ApplicationSettingsStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "RatioForge",
-        "settings.json");
+    public static string DefaultPath => Path.Combine(ApplicationDataDirectory.Current, "settings.json");
 
     public static ApplicationSettings Load(string? path = null)
     {

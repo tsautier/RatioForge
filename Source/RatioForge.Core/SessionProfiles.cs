@@ -77,10 +77,7 @@ public static class SessionProfileStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "RatioForge",
-        "profiles.json");
+    public static string DefaultPath => Path.Combine(ApplicationDataDirectory.Current, "profiles.json");
 
     public static IReadOnlyList<SessionProfile> Load(string? path = null)
     {
