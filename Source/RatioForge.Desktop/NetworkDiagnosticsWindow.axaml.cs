@@ -10,6 +10,7 @@ public partial class NetworkDiagnosticsWindow : Window
     private readonly string localIp;
     private readonly TrackerProxyOptions proxy;
     private readonly ObservableCollection<DiagnosticRow> rows = [];
+    private readonly CancellationTokenSource closing = new();
 
     public NetworkDiagnosticsWindow()
         : this([], string.Empty, new TrackerProxyOptions(TrackerProxyMode.None))
@@ -26,17 +27,28 @@ public partial class NetworkDiagnosticsWindow : Window
         this.localIp = localIp;
         this.proxy = proxy;
         ResultsList.ItemsSource = rows;
-        Opened += async (_, _) => await RunAsync();
+        Opened += async (_, _) =>
+        {
+            try
+            {
+                await RunAsync(closing.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                // The window was closed before the checks completed.
+            }
+        };
+        Closed += (_, _) => closing.Cancel();
     }
 
-    private async Task RunAsync()
+    private async Task RunAsync(CancellationToken cancellationToken)
     {
         var service = new NetworkDiagnosticsService();
         int failures = 0;
         foreach (string tracker in trackers)
         {
             rows.Add(new DiagnosticRow("Tracker", "Info", SensitiveDataRedactor.RedactUrl(tracker), string.Empty));
-            IReadOnlyList<NetworkDiagnosticResult> results = await service.RunAsync(tracker, localIp, proxy);
+            IReadOnlyList<NetworkDiagnosticResult> results = await service.RunAsync(tracker, localIp, proxy, cancellationToken);
             foreach (NetworkDiagnosticResult result in results)
             {
                 failures += result.Status == NetworkDiagnosticStatus.Failed ? 1 : 0;

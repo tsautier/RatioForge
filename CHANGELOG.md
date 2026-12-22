@@ -5,6 +5,13 @@ All notable changes to RatioForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Network diagnostics:** An unexpected tracker answer, an invalid source address or an incomplete proxy is reported as a failed check instead of raising an unhandled error, and a server that accepts a connection without answering no longer blocks the checks.
+- **Network diagnostics accuracy:** Every address of a tracker is tried, as announces do; a proxy that refuses the credentials is a failure; and a name that only the proxy can resolve is a warning.
+- **Network diagnostics window:** Closing the window stops the remaining checks.
+
 ## [1.2.8] - 2026-12-22
 
 ### Changed
