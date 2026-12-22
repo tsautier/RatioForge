@@ -5,10 +5,11 @@ All notable changes to RatioForge will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.8] - 2026-12-22
 
 ### Changed
 - **Profile validation:** A custom `clients.json` is rejected when a header is not a single `Name: value` line or when `httpProtocol` is neither `HTTP/1.0` nor `HTTP/1.1`.
+- **Tests:** The settings window is covered by automated tests, and test suites no longer read or write the user's application data.
 
 ### Fixed
 - **Profile headers:** HTTP(S) announces now send the headers and the HTTP version declared by the selected client profile, in the declared order. Previously only the `User-Agent` was used. `Host` is always generated and sent first, and `Content-*` headers are not sent because an announce has no body.
@@ -469,6 +470,7 @@ For complete historical changelog, see [HISTORY.TXT](HISTORY.TXT)
 
 [1.1.2]: https://github.com/tsautier/RatioForge/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/tsautier/RatioForge/compare/v1.1.0...v1.1.1
+[1.2.8]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.8
 [1.2.7]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.7
 [1.2.6]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.6
 [1.2.5]: https://github.com/tsautier/RatioForge/releases/tag/v1.2.5

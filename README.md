@@ -105,11 +105,11 @@ Announces to HTTP(S) trackers send `headers` in the listed order, using the opti
 
 Supported random kinds are `Alphanumeric`, `LowerAlphanumeric`, `Numeric`, `Hex`, `Random`, `UrlSafe`, `TransmissionChecksum`, and `HexRange`. A malformed custom file is ignored, reported in Activity, and never replaces the built-in catalog.
 
-## What's New in 1.2.7 (RatioForge)
+## What's New in 1.2.8 (RatioForge)
 
-- **Client profiles**: All 65 built-in profiles are in `clients.json` and can be exported, edited, and imported from Settings
-- **BitTyrant 1.1**: The `User-Agent` sent to HTTP trackers is correct again
-- **Maintenance**: Avalonia 12.2.2
+- **Source address**: Session profiles keep their address when it is absent, such as a disconnected VPN, instead of silently switching to automatic
+- **Client profiles**: Headers and HTTP version declared by the selected profile are sent to HTTP(S) trackers
+- **Settings**: Imported clients appear immediately, and profile errors are reported in the window
 
 See [CHANGELOG.md](CHANGELOG.md) for full version history.
 The current compatibility review is recorded in the [September 2026 client profile audit](docs/client-profile-audit-2026-09-21.md).
