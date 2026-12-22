@@ -105,11 +105,11 @@ Announces to HTTP(S) trackers send `headers` in the listed order, using the opti
 
 Supported random kinds are `Alphanumeric`, `LowerAlphanumeric`, `Numeric`, `Hex`, `Random`, `UrlSafe`, `TransmissionChecksum`, and `HexRange`. A malformed custom file is ignored, reported in Activity, and never replaces the built-in catalog.
 
-## What's New in 1.2.8 (RatioForge)
+## What's New in 1.2.9 (RatioForge)
 
-- **Source address**: Session profiles keep their address when it is absent, such as a disconnected VPN, instead of silently switching to automatic
-- **Client profiles**: Headers and HTTP version declared by the selected profile are sent to HTTP(S) trackers
-- **Settings**: Imported clients appear immediately, and profile errors are reported in the window
+- **Network diagnostics**: Unexpected answers and invalid settings are reported as failed checks, and no check can wait forever
+- **Accuracy**: Every tracker address is tried, and a proxy that refuses the credentials is reported as a failure
+- **Window**: Closing the diagnostics stops the remaining checks
 
 See [CHANGELOG.md](CHANGELOG.md) for full version history.
 The current compatibility review is recorded in the [September 2026 client profile audit](docs/client-profile-audit-2026-09-21.md).
